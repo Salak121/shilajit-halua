@@ -27,3 +27,7 @@ declare module '*.css?raw' {
   const content: string;
   export default content;
 }
+
+interface Window {
+  dataLayer?: unknown[];
+}

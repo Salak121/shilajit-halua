@@ -254,6 +254,7 @@ if (form && success) {
   const WA_NUMBER = '8801901355140';
   const MAX_QTY = 10;
   let appliedCoupon: CouponInfo | null = null;
+  let orderSubmitting = false;
 
   const setQty = (input: HTMLInputElement, qty: number) => {
     const clamped = Math.max(1, Math.min(MAX_QTY, qty));
@@ -443,6 +444,7 @@ if (form && success) {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (orderSubmitting) return;
     const okName = validateName();
     const okPhone = validatePhone();
     const okAddress = validateAddress();
@@ -486,6 +488,7 @@ if (form && success) {
     }
 
     if (submitTotal) submitTotal.textContent = 'সংরক্ষণ হচ্ছে…';
+    orderSubmitting = true;
     fetch('/api/order', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -503,6 +506,14 @@ if (form && success) {
           throw new Error(result?.message || 'অর্ডার সংরক্ষণ করা যায়নি।');
         }
         const orderNumber = result.orderNumber;
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: 'order_success',
+          event_id: orderNumber,
+          transaction_id: orderNumber,
+          value: result.total,
+          currency: 'BDT',
+        });
         if (successSummary) {
           const rows: [string, string][] = [
             ['অর্ডার নম্বর', orderNumber],
@@ -551,6 +562,9 @@ if (form && success) {
           orderStatus.textContent = error instanceof Error ? error.message : 'অর্ডার সংরক্ষণ করা যায়নি।';
         }
         if (submitTotal) submitTotal.textContent = taka(total);
+      })
+      .finally(() => {
+        orderSubmitting = false;
       });
   });
 
