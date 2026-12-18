@@ -1,0 +1,632 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import MediaPlaceholder from '../components/MediaPlaceholder.astro';
+import { getLandingData } from '../lib/content';
+
+const data = await getLandingData();
+const { site, home, order } = data;
+const phoneDigits = site.phone.replace(/\D/g, '');
+const PHONE_DISPLAY = phoneDigits.replace(/(\d{5})(\d{6})/, '$1-$2');
+const PHONE_TEL = phoneDigits;
+const PHONE_WA = phoneDigits.startsWith('0') ? `880${phoneDigits.slice(1)}` : phoneDigits;
+const WA_DEFAULT_MSG = site.waDefaultMsg;
+const waLink = `https://wa.me/${PHONE_WA}?text=${encodeURIComponent(WA_DEFAULT_MSG)}`;
+
+const bnDigits = '০১২৩৪৫৬৭৮৯';
+const bnum = (n: number | string) => String(n).replace(/\d/g, (d) => bnDigits[Number(d)]);
+const bn = (n: number) => String(n).padStart(2, '0').replace(/\d/g, (d) => bnDigits[Number(d)]);
+const taka = (n: number) => '৳' + bnum(n.toLocaleString('en-US'));
+
+const trust = home.hero.trust;
+
+const stats = home.stats.items;
+
+const tickerItems = home.tickerItems;
+
+const founderStats = home.founder.stats;
+
+const showcaseProducts = order.packs.map((p) => ({
+  name: p.title,
+  desc: p.sub,
+  price: p.price,
+  old: p.oldPrice,
+  badge: p.badge,
+  image: '/media/halwa-product.webp',
+  orderValue: p._key,
+}));
+
+const features = home.benefits.items;
+
+const details = home.detailsSection.items;
+
+const audiences = {
+  for: home.audience.forItems,
+  notFor: home.audience.notForItems,
+};
+
+const packs = order.packs.map((p) => ({
+  value: p._key,
+  price: p.price,
+  old: p.oldPrice,
+  save: p.oldPrice ? p.oldPrice - p.price : undefined,
+  title: p.title,
+  sub: p.sub,
+  checked: p.isDefault ?? false,
+}));
+
+const deliveryAreas = order.deliveryAreas;
+const orderPerks = home.orderSection.perks;
+
+const faqs = home.faq.items.map((item) => ({ q: item.question, a: item.answer }));
+
+const footerLinks = [
+  { href: '#benefits', label: 'কেন শিলাজিত হালুয়া' },
+  { href: '#details', label: 'উপাদান ও বৈশিষ্ট্য' },
+  { href: '#order-box', label: 'স্যাম্পল প্যাক ও মূল্য' },
+  { href: '#faq', label: 'প্রশ্নোত্তর' },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: 'শিলাজিত হালুয়া — ভেষজ স্যাম্পল প্যাক',
+  description: 'হাকিম মাওলানা আশরাফ আলী সাহেবের ভেষজ শিলাজিত হালুয়া স্যাম্পল প্যাক। ৫০০, ১,০০০ ও ১,৫০০ টাকার স্যাম্পল ভ্যারিয়েন্ট। সারাদেশে ক্যাশ অন ডেলিভারি।',
+  brand: { '@type': 'Brand', name: 'শিলাজিত হালুয়া' },
+  offers: packs.map((p) => ({
+    '@type': 'Offer',
+    name: p.title,
+    price: String(p.price),
+    priceCurrency: 'BDT',
+    availability: 'https://schema.org/InStock',
+  })),
+};
+---
+
+<Layout
+  title="শিলাজিত হালুয়া — আগে শরীর সাক্ষী দিক, তারপর বড় কোর্স | ৫০০৳ স্যাম্পল"
+  description={`হাকিম মাওলানা আশরাফ আলী সাহেবের ভেষজ শিলাজিত হালুয়া স্যাম্পল প্যাক। ৫০০ / ১,০০০ / ১,৫০০ টাকার স্যাম্পল, সারাদেশে ক্যাশ অন ডেলিভারি ও ১০০% গোপনীয়তা। অর্ডার করুন: ${PHONE_DISPLAY}`}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+  <nav class="navbar" id="navbar" aria-label="প্রধান মেনু">
+    <div class="wrap navbar-inner">
+      <a href="#hero" class="brand">
+        <span class="brand-mark"><Icon name="leaf" size={17} /></span>
+        শিলাজিত হালুয়া
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="#benefits" data-nav>কেন শিলাজিত হালুয়া</a>
+        <a class="nav-link" href="#details" data-nav>বিস্তারিত</a>
+        <a class="nav-link" href="#order" data-nav>স্যাম্পল প্যাক</a>
+        <a class="nav-link" href="#faq" data-nav>প্রশ্নোত্তর</a>
+      </div>
+      <a href="#order-box" class="btn btn-primary">অর্ডার করুন</a>
+    </div>
+    <span class="scroll-progress" id="scroll-progress" aria-hidden="true"></span>
+  </nav>
+
+  <header class="hero" id="hero">
+    <div class="wrap">
+      <div class="hero-row">
+        <div class="hero-copy">
+          <div class="eyebrow micro hero-anim" style="--d:0ms">৫০০ / ১,০০০ / ১,৫০০ টাকা • ভেষজ স্যাম্পল প্যাক</div>
+          <h1 class="display hero-anim" style="--d:80ms">
+            আগে শরীর সাক্ষী দিক,<br />
+            তারপর <span class="hl">বড় কোর্স।</span>
+          </h1>
+          <p class="lead hero-anim" style="--d:160ms">
+            টাইমিং ও উত্তেজনা সমস্যার ভেষজ সমাধান — হাকিম মাওলানা আশরাফ আলী সাহেবের ভেষজ স্যাম্পল প্যাক।
+            এখনই হাজার হাজার টাকা খরচ না করে আগে সাধ্যের মধ্যে ছোট স্যাম্পল ব্যবহার করে নিজেই ফলাফল যাচাই করুন।
+          </p>
+          <div class="hero-actions hero-anim" style="--d:240ms">
+            <a href="#order-box" class="btn btn-primary">
+              এখনই অর্ডার করুন
+              <Icon name="arrow-right" size={16} />
+            </a>
+            <a href="#details" class="btn btn-secondary">স্যাম্পল সম্পর্কে জানুন</a>
+          </div>
+          <div class="trust hero-anim" style="--d:320ms">
+            {trust.map((item, i) => (
+              <>
+                {i > 0 && <span class="trust-sep" />}
+                <span class="trust-item">
+                  <Icon name={item.icon} size={16} stroke={2.5} />
+                  {item.label}
+                </span>
+              </>
+            ))}
+          </div>
+        </div>
+        <div class="hero-media hero-anim" style="--d:200ms">
+          <div class="hero-video-wrap">
+            <video class="hero-video" autoplay muted loop playsinline controls preload="metadata" poster="/media/hujur-poster.jpg" aria-label="শিলাজিত হালুয়া — স্যাম্পল প্যাক পরিচিতি ভিডিও">
+              <source src="/media/hujur.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="hero-badge" aria-hidden="true">
+            <svg class="badge-spin" viewBox="0 0 120 120">
+              <defs>
+                <path id="badge-path" d="M 60,60 m -44,0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" fill="none" />
+              </defs>
+              <text>
+                <textPath href="#badge-path" startOffset="0">১০০% ভেষজ • বিশ্বস্ত সেবা • ৫০০৳ থেকে শুরু •</textPath>
+              </text>
+            </svg>
+            <span class="badge-core"><Icon name="leaf" size={20} /></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="এক নজরে শিলাজিত হালুয়া">
+    <div class="wrap">
+      <div class="micro">এক নজরে শিলাজিত হালুয়া স্যাম্পল</div>
+      <div class="stats-grid">
+        {stats.map((s) => (
+          <div class="stat">
+            <div class="stat-num">
+              <span data-count={s.count}>{bnum(s.count)}</span><span class="stat-suffix">{s.suffix}</span>
+            </div>
+            <div class="stat-label">{s.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-label="শিলাজিত হালুয়ার মূল বার্তা">
+    <div class="ticker-track">
+      {[0, 1].map((g) => (
+        <div class="ticker-group" aria-hidden={g === 1 ? 'true' : undefined}>
+          {tickerItems.map((t) => (
+            <span class="ticker-item">
+              <Icon name="leaf" size={14} />
+              {t}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="founder">
+        <div class="founder-photo reveal">
+          <img class="founder-img" src="/media/hakim-ashraf-ali.jpg" alt="হাকিম মাওলানা আশরাফ আলী" width="800" height="800" loading="lazy" />
+          <div class="rule"></div>
+        </div>
+        <div class="founder-bio reveal" style="--d:120ms">
+          <div class="eyebrow micro">পরিচালনায়</div>
+          <h2 class="h1">হাকিম মাওলানা আশরাফ আলী</h2>
+          <p class="founder-role">মুক্তাগাছা ও ফুলবাড়িয়া থানা প্রতিনিধি</p>
+          <hr class="hr" />
+          <div class="founder-stats">
+            {founderStats.map((s) => (
+              <div class="founder-stat">
+                <strong>{s.value}</strong>
+                <span>{s.text}</span>
+              </div>
+            ))}
+          </div>
+          <p class="founder-text">
+            কম টাকায় সর্বোত্তম ভেষজ সেবা নিয়ে আমি—হাকিম মাওলানা আশরাফ আলী। মাওলানা আশরাফ আলীর
+            তত্ত্বাবধানে প্রস্তুতকৃত ভেষজ স্যাম্পল প্যাক। মহব্বত থেকে বলি: যেখান-সেখান থেকে গোপন সমস্যার
+            ওষুধ কিনবেন না। আগে শরীর সাক্ষী দিক, তারপর বড় কোর্স।
+          </p>
+          <a href={`tel:${PHONE_TEL}`} class="btn btn-primary founder-btn">
+            <Icon name="phone" size={18} />
+            হাকিমের সাথে কথা বলুন: {PHONE_DISPLAY}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="products">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow micro">প্রোডাক্ট</div>
+        <h2 class="h2">কম কথায় বেশি বুঝবেন — স্যাম্পল সম্পর্কে জানুন</h2>
+        <p>পছন্দের পণ্যটি বেছে নিন আর সরাসরি অর্ডার করুন।</p>
+      </div>
+      <div class="product-grid">
+        {showcaseProducts.map((p, i) => (
+          <article class="product-card reveal" style={`--d:${i * 90}ms`}>
+            <div class="product-media">
+              {p.image ? (
+                <img src={p.image} alt={p.name} loading="lazy" width="532" height="1000" />
+              ) : (
+                <MediaPlaceholder kind="image" label={p.name} ratio="1 / 1" />
+              )}
+              {p.badge && <span class="product-badge">{p.badge}</span>}
+            </div>
+            <div class="product-body">
+              <h3 class="product-name">{p.name}</h3>
+              <p class="product-desc">{p.desc}</p>
+              <div class="product-foot">
+                <div class="product-price">
+                  {p.old && <s>{taka(p.old)}</s>}
+                  <strong>{taka(p.price)}</strong>
+                </div>
+                <a class="btn btn-primary product-order" href="#order-box" data-order-pack={p.orderValue}>
+                  অর্ডার করুন
+                  <Icon name="arrow-right" size={16} />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="benefits">
+    <div class="wrap">
+      <div class="split">
+        <div class="split-left reveal">
+          <div class="eyebrow micro">কেন এই স্যাম্পল</div>
+          <h2 class="h2">কেন এই স্যাম্পল ও আমাদের প্রতিশ্রুতি</h2>
+          <p class="split-text">
+            গোপন সমস্যা গোপনেই সমাধান, হা-হুতাশের কিছু নাই। আগে শরীর সাক্ষী দিক, তারপর বড় কোর্স।
+          </p>
+          <a href="#order-box" class="text-link">
+            স্যাম্পল প্যাক দেখুন
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+        <div class="feature-grid">
+          {features.map((f, i) => (
+            <div class="feature-card reveal" style={`--d:${(i % 3) * 80}ms`}>
+              <div class="feature-top">
+                <Icon name={f.icon} size={24} />
+                <span class="feature-num">{bn(i + 1)}</span>
+              </div>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="details">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow micro">বিস্তারিত</div>
+        <h2 class="h2">স্যাম্পল সম্পর্কে বিস্তারিত জানুন</h2>
+        <p>কম কথায় বেশি বুঝবেন — প্রতিটি বিভাগে ক্লিক করে দেখে নিন।</p>
+      </div>
+      <div class="accordion-grid">
+        {details.map((d, i) => (
+          <div class="acc-card reveal" id={`det${i + 1}`} style={`--d:${(i % 2) * 90}ms`}>
+            <button class="acc-btn" type="button" data-acc aria-expanded="false">
+              <span>
+                <span class="micro acc-kicker">{d.kicker}</span>
+                <span class="acc-title">{d.title}</span>
+              </span>
+              <span class="acc-icon"><Icon name="chevron-down" size={20} /></span>
+            </button>
+            <div class="acc-body">
+              <div class="acc-row">
+                <div class="acc-row-title">{d.rowTitle}</div>
+                <div class="chips">
+                  {d.chips.map((c) => <span class="chip">{c}</span>)}
+                </div>
+              </div>
+              <div class="acc-foot">
+                <span class="chip-accent">{d.foot}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="audience">
+    <div class="wrap">
+      <div class="audience">
+        <div class="reveal">
+          <h3 class="h3 audience-title">এই স্যাম্পল যাদের জন্য</h3>
+          <ul class="aud-list">
+            {audiences.for.map((item, i) => (
+              <li style={`--d:${i * 60}ms`}><Icon name="check-circle" size={20} /><span>{item}</span></li>
+            ))}
+          </ul>
+        </div>
+        <div class="reveal" style="--d:120ms">
+          <h3 class="h3 audience-title muted-line">এই স্যাম্পল যাদের জন্য নয়</h3>
+          <ul class="aud-list">
+            {audiences.notFor.map((item) => (
+              <li class="no"><Icon name="x-circle" size={20} /><span>{item}</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="order">
+    <div class="wrap">
+      <div class="order">
+        <div class="order-info reveal">
+          <div class="eyebrow micro">স্যাম্পল প্যাক ও মূল্য</div>
+          <h2 class="h2">পছন্দের স্যাম্পল বেছে নিন</h2>
+          <p>
+            স্যাম্পল প্যাকেজ ৫০০ টাকা, ১,০০০ টাকা এবং ১,৫০০ টাকা—এই তিনটি ভ্যারিয়েন্টে পাওয়া যাচ্ছে।
+            আগে শরীর সাক্ষী দিক, তারপর বড় কোর্স।
+          </p>
+          <ul class="order-list">
+            {orderPerks.map((item) => (
+              <li>
+                <span class="li-main">
+                  <Icon name="check-square" size={20} />
+                  <span>{item.text}</span>
+                </span>
+                {item.chip && <span class="chip-accent">{item.chip}</span>}
+              </li>
+            ))}
+          </ul>
+          <div class="offer-card">
+            <div class="offer-head">
+              <Icon name="timer" size={16} />
+              অফার শেষ হচ্ছে
+            </div>
+            <div class="offer-timer" id="offer-timer" data-countdown>৭২:০০:০০</div>
+            <div class="stock-note">
+              <Icon name="package" size={14} />
+              {order.offer.stockNote}
+            </div>
+            <div class="stock-bar"><div class="stock-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="order-box-col reveal" style="--d:120ms">
+          <div class="order-box" id="order-box">
+            <div id="order-config" hidden data-config={JSON.stringify(order)}></div>
+            <form id="order-form" novalidate>
+              <div class="order-box-head">
+                <p class="order-box-title">পছন্দের পণ্যটি নির্বাচন করুন</p>
+                <span class="secure-tag"><Icon name="lock" size={11} />নিরাপদ অর্ডার</span>
+              </div>
+              <div class="packs" role="radiogroup" aria-label="স্যাম্পল প্যাক নির্বাচন করুন">
+                {packs.map((p) => (
+                  <label class="pack">
+                    <input type="radio" name="pack" value={p.value} data-price={p.price} data-title={p.title} data-qty="1" checked={p.checked} />
+                    <span class="pack-dot" aria-hidden="true"></span>
+                    <img class="pack-thumb" src="/media/halwa-product-thumb.webp" alt="" width="60" height="60" loading="lazy" />
+                    <span class="pack-info">
+                      <span class="pack-title-row">
+                        <span class="pack-name">{p.title}</span>
+                        {p.save !== undefined && <span class="pack-save">সাশ্রয় {taka(p.save)}</span>}
+                      </span>
+                      <span class="pack-prices">
+                        <s>{taka(p.old)}</s>
+                        <strong>{taka(p.price)}</strong>
+                      </span>
+                      <span class="pack-sub">{p.sub}</span>
+                    </span>
+                    <span class="qty">
+                      <button class="qty-btn" type="button" data-qty-dec aria-label="পরিমাণ কমান">−</button>
+                      <span class="qty-val" data-qty-val>১</span>
+                      <button class="qty-btn" type="button" data-qty-inc aria-label="পরিমাণ বাড়ান">+</button>
+                    </span>
+                  </label>
+                ))}
+              </div>
+
+              <p class="form-head">ডেলিভারি তথ্য দিন</p>
+              <div class="field" data-field="name">
+                <label class="sr-only" for="name">আপনার নাম</label>
+                <input class="input" id="name" name="name" type="text" autocomplete="name" placeholder="আপনার নাম" required aria-describedby="name-err" />
+                <p class="err" id="name-err">আপনার নাম লিখুন।</p>
+              </div>
+              <div class="field" data-field="phone">
+                <label class="sr-only" for="phone">মোবাইল নম্বর</label>
+                <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="মোবাইল নম্বর *" required aria-describedby="phone-err" />
+                <p class="err" id="phone-err">সঠিক মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।</p>
+              </div>
+              <div class="field" data-field="address">
+                <label class="sr-only" for="address">সম্পূর্ণ ঠিকানা</label>
+                <textarea class="input" id="address" name="address" rows="2" placeholder="সম্পূর্ণ ঠিকানা" required aria-describedby="address-err"></textarea>
+                <p class="err" id="address-err">সম্পূর্ণ ঠিকানা লিখুন।</p>
+              </div>
+              <div class="field">
+                <label class="sr-only" for="note">অর্ডার নোট (ঐচ্ছিক)</label>
+                <textarea class="input" id="note" name="note" rows="1" placeholder="অর্ডার নোট (ঐচ্ছিক)"></textarea>
+              </div>
+
+              <label class="save-row">
+                <input type="checkbox" id="save-info" name="saveInfo" />
+                <span>পরবর্তী অর্ডারে সময় বাচাতে আমার তথ্য এই ডিভাইসে সেভ করুন</span>
+              </label>
+
+              <p class="form-head">ডেলিভারি এলাকা নির্বাচন করুন <span class="req">*</span></p>
+              <div class="seg" role="radiogroup" aria-label="ডেলিভারি এলাকা">
+                {deliveryAreas.map((area, index) => (
+                  <label class="seg-opt">
+                    <input type="radio" name="delivery" value={area._key} data-key={area._key} data-label={area.label} data-charge={area.charge} checked={index === 0} />
+                    <span class="seg-dot" aria-hidden="true"></span>
+                    <span class="seg-label">{area.label}</span>
+                    <strong>{taka(area.charge)}</strong>
+                  </label>
+                ))}
+              </div>
+
+              <div class="summary" aria-live="polite">
+                <div class="summary-row"><span>পণ্যের মূল্য</span><span id="sum-product">৳৫০০</span></div>
+                <div class="summary-row"><span>ডেলিভারি চার্জ</span><span id="sum-delivery">৳৬০</span></div>
+                <div class="summary-row discount" id="sum-discount-row" hidden><span>কুপন ছাড়</span><span id="sum-discount">−৳০</span></div>
+                <div class="coupon-row">
+                  <input class="input coupon-input" id="coupon-input" type="text" placeholder="COUPON CODE" aria-label="কুপন কোড" autocomplete="off" />
+                  <button class="coupon-btn" type="button" id="coupon-apply">Apply</button>
+                </div>
+                <p class="coupon-msg" id="coupon-msg" role="status" aria-live="polite"></p>
+                <p class="coupon-msg" id="order-status" role="alert" aria-live="polite"></p>
+                <div class="summary-row total"><span>সর্বমোট বিল</span><span id="sum-total">৳৫৬০</span></div>
+              </div>
+
+              <button class="btn btn-primary order-submit" type="submit" id="order-submit">
+                <Icon name="check" size={18} />
+                অর্ডার নিশ্চিত করুন — <span id="submit-total">৳৫৬০</span>
+              </button>
+              <a class="order-call" href={`tel:${PHONE_TEL}`}>
+                <Icon name="phone" size={20} />
+                <span>
+                  <small>আমাদের সাথে সরাসরি কথা বলুন</small>
+                  <strong>{PHONE_DISPLAY}</strong>
+                </span>
+              </a>
+            </form>
+
+            <div class="order-success" id="order-success" hidden aria-live="polite">
+              <div class="success-icon"><Icon name="check-circle" size={30} /></div>
+              <strong>ধন্যবাদ! আপনার অর্ডারের তথ্য প্রস্তুত।</strong>
+              <p>নিচের বাটনে ক্লিক করে WhatsApp-এ অর্ডারটি পাঠান, অথবা সরাসরি কল করুন। আমাদের প্রতিনিধি শীঘ্রই যোগাযোগ করবেন।</p>
+              <div class="success-summary" id="success-summary"></div>
+              <div class="success-actions">
+                <a class="btn btn-wa" id="wa-order" href={waLink} target="_blank" rel="noopener">
+                  <Icon name="send" size={17} />
+                  WhatsApp-এ অর্ডার পাঠান
+                </a>
+                <a class="btn btn-secondary" href={`tel:${PHONE_TEL}`}>
+                  <Icon name="phone" size={17} />
+                  সরাসরি কল করুন: {PHONE_DISPLAY}
+                </a>
+                <button class="link-btn" type="button" id="new-order">
+                  <Icon name="refresh" size={14} />
+                  নতুন অর্ডার করুন
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="split">
+        <div class="split-left reveal">
+          <div class="eyebrow micro">সচরাচর জিজ্ঞাসা</div>
+          <h2 class="h2">সাধারণ কিছু প্রশ্ন ও উত্তর</h2>
+          <p class="split-text">
+            অর্ডার করার আগে আপনার মনে থাকা প্রশ্নগুলোর উত্তর দেখে নিন। আরও কিছু জানতে চাইলে সরাসরি কল বা WhatsApp করুন।
+          </p>
+          <a href={`tel:${PHONE_TEL}`} class="faq-call">
+            <Icon name="message" size={18} />
+            কল করুন: {PHONE_DISPLAY}
+          </a>
+        </div>
+        <div class="faq-list reveal" style="--d:100ms">
+          {faqs.map((f, i) => (
+            <div class:list={['faq-item', { open: i === 0 }]}>
+              <button class="faq-btn" type="button" data-faq aria-expanded={i === 0 ? 'true' : 'false'}>
+                <span>{f.q}</span>
+                <span class="acc-icon"><Icon name="chevron-down" size={18} /></span>
+              </button>
+              <div class="acc-body">
+                <p>{f.a}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="cta">
+    <div class="wrap cta-inner">
+      <div class="micro cta-kicker reveal">সীমিত স্টক • আজই শুরু করুন</div>
+      <h2 class="cta-title reveal" style="--d:80ms">আগে শরীর সাক্ষী দিক, তারপর বড় কোর্স।</h2>
+      <p class="cta-text reveal" style="--d:160ms">
+        এখনই হাজার হাজার টাকা খরচ করবেন না। মাত্র ৫০০ টাকার স্যাম্পল দিয়ে নিজেই ফলাফল যাচাই করুন।
+      </p>
+      <div class="cta-actions reveal" style="--d:240ms">
+        <a href="#order-box" class="btn btn-white cta-btn">
+          এখনই অর্ডার করুন
+          <Icon name="arrow-right" size={20} />
+        </a>
+      </div>
+      <p class="cta-phone reveal" style="--d:300ms">
+        হটলাইন: <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a> • WhatsApp-এও যোগাযোগ করতে পারেন
+      </p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand">
+            <span class="brand-mark"><Icon name="leaf" size={17} /></span>
+            শিলাজিত হালুয়া
+          </div>
+          <p class="footer-tag">
+            হাকিম মাওলানা আশরাফ আলী — মুক্তাগাছা ও ফুলবাড়িয়া থানা প্রতিনিধি। কম টাকায় সর্বোত্তম ভেষজ সেবা।
+          </p>
+        </div>
+        <a href={`tel:${PHONE_TEL}`} class="footer-phone">
+          <Icon name="phone" size={18} />
+          {PHONE_DISPLAY}
+        </a>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <div class="footer-head">দ্রুত লিংক</div>
+          <ul class="footer-links">
+            {footerLinks.map((l) => (
+              <li><a href={l.href}>{l.label}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <div class="footer-head">যোগাযোগ ও ডেলিভারি</div>
+          <ul class="footer-contact">
+            <li>
+              <Icon name="phone" size={16} />
+              <span>কল সেন্টার ও WhatsApp: <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a> • <a href={waLink} target="_blank" rel="noopener">WhatsApp</a></span>
+            </li>
+            <li>
+              <Icon name="truck" size={16} />
+              <span>ঢাকার ভেতরে ডেলিভারি ৳৬০ • ঢাকার বাইরে ৳১২০</span>
+            </li>
+            <li>
+              <Icon name="cash" size={16} />
+              <span>সারাদেশে ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন</span>
+            </li>
+            <li>
+              <Icon name="lock" size={16} />
+              <span>আপনার নাম, ঠিকানা ও পার্সেলের তথ্য সম্পূর্ণ গোপন রাখা হয়</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© ২০২৬ শিলাজিত হালুয়া — সর্বস্বত্ব সংরক্ষিত।</span>
+        <span>মুক্তাগাছা ও ফুলবাড়িয়া থানা প্রতিনিধি — হাকিম মাওলানা আশরাফ আলী</span>
+      </div>
+    </div>
+  </footer>
+
+  <a href={waLink} target="_blank" rel="noopener" class="wa-float" id="wa-float" aria-label="WhatsApp-এ যোগাযোগ করুন">
+    <Icon name="message" size={24} />
+  </a>
+
+  <div class="mobile-bar">
+    <div>
+      <div class="mobile-price">৳৫০০ থেকে</div>
+      <div class="mobile-note">ক্যাশ অন ডেলিভারি</div>
+    </div>
+    <a href="#order-box" class="btn btn-primary mobile-btn">অর্ডার করুন</a>
+  </div>
+
+  <script>
+    import '../scripts/main';
+  </script>
+</Layout>

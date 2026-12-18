@@ -1,0 +1,69 @@
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeUp { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+@keyframes bump { 0% { scale: 1; } 35% { scale: 1.16; color: var(--gold-dark); } 100% { scale: 1; } }
+@keyframes shake { 0%, 100% { translate: 0 0; } 20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 4px 0; } }
+@keyframes ripple { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+@keyframes phShimmer { 0%, 55% { translate: -110% 0; } 100% { translate: 110% 0; } }
+@keyframes pulseRing { 0% { scale: 1; opacity: 0.55; } 100% { scale: 1.55; opacity: 0; } }
+@keyframes stockShine { to { translate: 120% 0; } }
+@keyframes barUp { from { transform: translateY(110%); } to { transform: translateY(0); } }
+@keyframes waPulse { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5); } 70% { box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
+
+/* Scroll reveal */
+.js .reveal { opacity: 0; translate: 0 26px; transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms); }
+.js .reveal.in { opacity: 1; translate: 0 0; }
+
+/* Hero entrance */
+.js .hero-anim { animation: fadeUp 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+
+/* Rotating hero badge */
+.badge-spin { transform-origin: 50% 50%; animation: spin 22s linear infinite; }
+
+/* Ticker */
+.ticker-track { will-change: transform; }
+
+/* Media placeholders */
+.ph { position: relative; overflow: hidden; }
+.ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%); translate: -110% 0; animation: phShimmer 3.2s ease-in-out infinite; pointer-events: none; }
+.ph[data-placeholder="video"] .ph-icon { position: relative; }
+.ph[data-placeholder="video"] .ph-icon::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid var(--accent); animation: pulseRing 2.2s ease-out infinite; pointer-events: none; }
+
+/* Feature spotlight */
+.feature-card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(200, 150, 30, 0.22), transparent 65%); opacity: 0; transition: opacity 0.3s ease; pointer-events: none; z-index: 0; }
+.feature-card:hover::before { opacity: 1; }
+
+/* Ripple */
+.ripple-ink { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.45); pointer-events: none; transform: translate(-50%, -50%) scale(0); animation: ripple 0.6s ease-out forwards; }
+.btn-secondary .ripple-ink, .btn-white .ripple-ink { background: rgba(22, 101, 52, 0.18); }
+
+/* Summary bump */
+.summary-row span:last-child { display: inline-block; }
+.bump { animation: bump 0.35s ease; }
+
+/* Stock bar shine */
+.stock-fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent); translate: -100% 0; animation: stockShine 2.4s ease-in-out infinite; }
+
+/* Shake on invalid submit */
+.shake { animation: shake 0.4s ease; }
+
+/* Success panel entrance */
+.order-success:not([hidden]) { animation: fadeUp 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Floating WhatsApp + mobile bar */
+.js .wa-float { opacity: 0; visibility: hidden; transform: translateY(12px) scale(0.85); }
+.js .wa-float.show { opacity: 1; visibility: visible; transform: none; animation: waPulse 2.6s ease-out 0.4s infinite; }
+.js .wa-float.show:hover { transform: scale(1.1); animation: none; }
+.js .mobile-bar { animation: barUp 0.5s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Live price pulse */
+.pack:has(input:checked) .pack-price strong { animation: bump 0.35s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ticker-track, .badge-spin, .ph::after, .ph[data-placeholder="video"] .ph-icon::after, .stock-fill::after, .js .wa-float.show { animation: none !important; }
+  .js .reveal { opacity: 1 !important; translate: none !important; transition: none !important; }
+  .js .hero-anim, .js .mobile-bar, .order-success:not([hidden]), .bump, .shake, .ripple-ink { animation: none !important; }
+  .js .wa-float { opacity: 1; visibility: visible; transform: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
