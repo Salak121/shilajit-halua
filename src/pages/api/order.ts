@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
-import { env } from 'cloudflare:workers';
+import { env, waitUntil } from 'cloudflare:workers';
 import { createClient } from '@sanity/client';
+import { deliverMetaPurchase } from '../../lib/metaCapi';
 import { encryptOrderPayload } from '../../lib/orderCrypto';
 import type { DecryptedOrder, PublicCoupon, PublicDeliveryArea, PublicPack } from '../../lib/orderTypes';
 
@@ -31,6 +32,14 @@ const generateOrderNumber = () => {
   ].join('');
   const random = crypto.getRandomValues(new Uint32Array(1))[0] % 10000;
   return `SH-${date}-${String(random).padStart(4, '0')}`;
+};
+
+const ORDER_NUMBER_MAX_ATTEMPTS = 5;
+
+const isDuplicateDocumentError = (error: unknown): boolean => {
+  if (!error || typeof error !== 'object') return false;
+  const candidate = error as { statusCode?: unknown; response?: { statusCode?: unknown } };
+  return candidate.statusCode === 409 || candidate.response?.statusCode === 409;
 };
 
 interface OrderSettingsConfig {
@@ -169,45 +178,97 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       ? Math.min(Math.max(0, Math.round(Number(appliedCoupon.amount) || 0)), productTotal + deliveryCharge)
       : 0;
     const total = Math.max(0, productTotal + deliveryCharge - discount);
-    const orderNumber = generateOrderNumber();
     const couponCode = appliedCoupon ? String(appliedCoupon.code).trim().toUpperCase() : '';
+    let orderNumber = '';
 
-    const payload: DecryptedOrder = {
-      orderNumber,
-      name,
-      phone,
-      address,
-      note,
-      packTitle: pack.title,
-      qty,
-      unitPrice,
-      productTotal,
-      deliveryArea: deliveryArea.label,
-      deliveryCharge,
-      couponCode,
-      discount,
-      total,
-    };
+    for (let attempt = 0; attempt < ORDER_NUMBER_MAX_ATTEMPTS; attempt += 1) {
+      const candidate = generateOrderNumber();
+      const existingOrderId = await client.fetch<string | null>(
+        `*[_type == "order" && orderNumber == $orderNumber][0]._id`,
+        { orderNumber: candidate },
+      );
+      if (existingOrderId) continue;
 
-    const encryptedPayload = await encryptOrderPayload(payload, encryptionKey);
-    await client.create({
-      _type: 'order',
-      orderNumber,
-      status: 'new',
-      createdAt: new Date().toISOString(),
-      packTitle: pack.title,
-      packKey: pack._key,
-      qty,
-      unitPrice,
-      productTotal,
-      deliveryArea: deliveryArea.label,
-      deliveryCharge,
-      couponCode,
-      discount,
-      total,
-      source: 'website',
-      encryptedPayload,
-    });
+      const payload: DecryptedOrder = {
+        orderNumber: candidate,
+        name,
+        phone,
+        address,
+        note,
+        packTitle: pack.title,
+        qty,
+        unitPrice,
+        productTotal,
+        deliveryArea: deliveryArea.label,
+        deliveryCharge,
+        couponCode,
+        discount,
+        total,
+      };
+      const encryptedPayload = await encryptOrderPayload(payload, encryptionKey);
+
+      try {
+        await client.create({
+          _id: `order-${candidate}`,
+          _type: 'order',
+          orderNumber: candidate,
+          status: 'new',
+          createdAt: new Date().toISOString(),
+          packTitle: pack.title,
+          packKey: pack._key,
+          qty,
+          unitPrice,
+          productTotal,
+          deliveryArea: deliveryArea.label,
+          deliveryCharge,
+          couponCode,
+          discount,
+          total,
+          source: 'website',
+          encryptedPayload,
+        });
+        orderNumber = candidate;
+        break;
+      } catch (error) {
+        if (isDuplicateDocumentError(error)) continue;
+        throw error;
+      }
+    }
+
+    if (!orderNumber) {
+      console.error('Unable to allocate a unique order number');
+      return json(
+        { ok: false, message: 'অর্ডার সংরক্ষণ করা যায়নি। একটু পর আবার চেষ্টা করুন অথবা সরাসরি কল করুন।' },
+        500,
+      );
+    }
+
+    try {
+      waitUntil(
+        deliverMetaPurchase({
+          env,
+          input: {
+            orderNumber,
+            total,
+            phone,
+            eventTime: Math.floor(Date.now() / 1_000),
+            requestUrl: request.url,
+            referer: request.headers.get('referer'),
+            cookieHeader: request.headers.get('cookie'),
+            clientIpAddress: ip,
+            clientUserAgent: request.headers.get('user-agent'),
+          },
+        }).catch((error) => {
+          console.error('Meta CAPI tracking task failed', {
+            reason: error instanceof Error ? error.name : 'unknown_error',
+          });
+        }),
+      );
+    } catch (error) {
+      console.error('Unable to schedule Meta CAPI tracking', {
+        reason: error instanceof Error ? error.name : 'unknown_error',
+      });
+    }
 
     return json({ ok: true, orderNumber, total });
   } catch (error) {

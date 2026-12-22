@@ -31,6 +31,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run typecheck
       - run: npm run build
       - run: npm run deploy:dry-run
@@ -82,6 +83,7 @@ jobs:
       SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
       ORDER_ENCRYPTION_KEY: ${{ secrets.ORDER_ENCRYPTION_KEY }}
       PUBLIC_ORDER_ACCESS_KEY: ${{ secrets.PUBLIC_ORDER_ACCESS_KEY }}
+      META_CAPI_ACCESS_TOKEN: ${{ secrets.META_CAPI_ACCESS_TOKEN }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -89,6 +91,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      - run: npm test
       - name: Write deployment secrets file
         shell: bash
         run: |
@@ -97,6 +100,9 @@ jobs:
             printf 'SANITY_WRITE_TOKEN=%s\n' "$SANITY_WRITE_TOKEN"
             printf 'ORDER_ENCRYPTION_KEY=%s\n' "$ORDER_ENCRYPTION_KEY"
             printf 'PUBLIC_ORDER_ACCESS_KEY=%s\n' "$PUBLIC_ORDER_ACCESS_KEY"
+            if [ -n "${META_CAPI_ACCESS_TOKEN:-}" ]; then
+              printf 'META_CAPI_ACCESS_TOKEN=%s\n' "$META_CAPI_ACCESS_TOKEN"
+            fi
           } > .env
           chmod 600 .env
       - run: npm run deploy

@@ -14,6 +14,9 @@ export default defineConfig({
     env: {
       SANITY_WRITE_TOKEN: bindings.secret(),
       ORDER_ENCRYPTION_KEY: bindings.secret(),
+      META_PIXEL_ID: bindings.text('1477036234593977'),
+      META_CAPI_ACCESS_TOKEN: bindings.secret(),
+      META_CAPI_API_VERSION: bindings.text('v23.0'),
       ORDER_RATE_LIMITER: bindings.rateLimit({
         namespace: '20261218',
         simple: {

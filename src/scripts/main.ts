@@ -1,3 +1,5 @@
+import { buildOrderSuccessDataLayerEvent } from '../lib/orderTrackingContract';
+
 const BN = '০১২৩৪৫৬৭৮৯';
 const toBn = (n: number | string) => String(n).replace(/\d/g, (d) => BN[Number(d)]);
 const taka = (n: number) => '৳' + toBn(n.toLocaleString('en-US'));
@@ -507,13 +509,7 @@ if (form && success) {
         }
         const orderNumber = result.orderNumber;
         window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({
-          event: 'order_success',
-          event_id: orderNumber,
-          transaction_id: orderNumber,
-          value: result.total,
-          currency: 'BDT',
-        });
+        window.dataLayer.push(buildOrderSuccessDataLayerEvent(orderNumber, result.total));
         if (successSummary) {
           const rows: [string, string][] = [
             ['অর্ডার নম্বর', orderNumber],
