@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import MediaPlaceholder from '../components/MediaPlaceholder.astro';
+import { createImageUrlBuilder } from '@sanity/image-url';
 import { getLandingData } from '../lib/content';
 
 const data = await getLandingData();
@@ -26,13 +27,27 @@ const tickerItems = home.tickerItems;
 
 const founderStats = home.founder.stats;
 
+const imageBuilder = createImageUrlBuilder({ projectId: '4dl4ku3d', dataset: 'production' });
+const sanityImageUrl = (image: unknown, width?: number): string | undefined => {
+  if (!image || typeof image !== 'object' || !('asset' in image)) return undefined;
+  const asset = (image as { asset?: unknown }).asset;
+  if (!asset || typeof asset !== 'object' || !('_ref' in asset)) return undefined;
+  let builder = imageBuilder.image(image as Parameters<typeof imageBuilder.image>[0]);
+  if (width) builder = builder.width(width);
+  return builder.url();
+};
+
+const defaultProductImage = sanityImageUrl(order.productImage) ?? '/media/halwa-product.webp';
+const defaultPackThumb = sanityImageUrl(order.packThumb, 120) ?? '/media/halwa-product-thumb.webp';
+
 const showcaseProducts = order.packs.map((p) => ({
   name: p.title,
   desc: p.sub,
   price: p.price,
   old: p.oldPrice,
   badge: p.badge,
-  image: '/media/halwa-product.webp',
+  image: sanityImageUrl(p.image) ?? defaultProductImage,
+  alt: (p.image as { alt?: string } | undefined)?.alt,
   orderValue: p._key,
 }));
 
@@ -53,6 +68,7 @@ const packs = order.packs.map((p) => ({
   title: p.title,
   sub: p.sub,
   checked: p.isDefault ?? false,
+  thumb: sanityImageUrl(p.image, 120) ?? defaultPackThumb,
 }));
 
 const deliveryAreas = order.deliveryAreas;
@@ -237,7 +253,7 @@ const schema = {
           <article class="product-card reveal" style={`--d:${i * 90}ms`}>
             <div class="product-media">
               {p.image ? (
-                <img src={p.image} alt={p.name} loading="lazy" width="532" height="1000" />
+                <img src={p.image} alt={p.alt || p.name} loading="lazy" width="532" height="1000" />
               ) : (
                 <MediaPlaceholder kind="image" label={p.name} ratio="1 / 1" />
               )}
@@ -398,14 +414,14 @@ const schema = {
                   <label class="pack">
                     <input type="radio" name="pack" value={p.value} data-price={p.price} data-title={p.title} data-qty="1" checked={p.checked} />
                     <span class="pack-dot" aria-hidden="true"></span>
-                    <img class="pack-thumb" src="/media/halwa-product-thumb.webp" alt="" width="60" height="60" loading="lazy" />
+                    <img class="pack-thumb" src={p.thumb} alt="" width="60" height="60" loading="lazy" />
                     <span class="pack-info">
                       <span class="pack-title-row">
                         <span class="pack-name">{p.title}</span>
                         {p.save !== undefined && <span class="pack-save">সাশ্রয় {taka(p.save)}</span>}
                       </span>
                       <span class="pack-prices">
-                        <s>{taka(p.old)}</s>
+                        {p.old && <s>{taka(p.old)}</s>}
                         <strong>{taka(p.price)}</strong>
                       </span>
                       <span class="pack-sub">{p.sub}</span>

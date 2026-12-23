@@ -38,6 +38,20 @@ export const orderSettings = defineType({
               validation: (Rule) => Rule.required(),
             }),
             defineField({
+              name: 'image',
+              title: 'প্যাকের ছবি',
+              description: 'প্রোডাক্ট কার্ড ও অর্ডার বক্সে এই ছবিটিই দেখা যাবে।',
+              type: 'image',
+              options: { hotspot: true },
+              fields: [
+                defineField({
+                  name: 'alt',
+                  title: 'ছবির বর্ণনা (alt)',
+                  type: 'string',
+                }),
+              ],
+            }),
+            defineField({
               name: 'badge',
               title: 'কার্ডের ব্যাজ (ঐচ্ছিক)',
               description: 'যেমন: সবচেয়ে জনপ্রিয় / সাশ্রয় ৳৫০০',
@@ -71,10 +85,11 @@ export const orderSettings = defineType({
               return true;
             }),
           preview: {
-            select: { title: 'title', price: 'price', oldPrice: 'oldPrice' },
-            prepare: ({ title, price, oldPrice }) => ({
+            select: { title: 'title', price: 'price', oldPrice: 'oldPrice', media: 'image' },
+            prepare: ({ title, price, oldPrice, media }) => ({
               title: title || 'নতুন প্যাক',
               subtitle: oldPrice ? `৳${price} (আগে ৳${oldPrice})` : `৳${price ?? 0}`,
+              media,
             }),
           },
         },

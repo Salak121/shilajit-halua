@@ -71,7 +71,7 @@ const HOME_QUERY = `*[_id == "homePage"][0]{
 }`;
 
 const ORDER_QUERY = `*[_id == "orderSettings"][0]{
-  packs[] | {_key,title,sub,badge,price,oldPrice,isDefault},
+  packs[] | {_key,title,sub,badge,price,oldPrice,isDefault,image {alt,asset}},
   deliveryAreas[] | {_key,label,charge,isDefault},
   coupons[] | {_key,code,amount,active},
   offer {timerHours,stockNote,stockPercent},
@@ -132,6 +132,7 @@ export interface PackData {
   price: number;
   oldPrice?: number;
   isDefault?: boolean;
+  image?: unknown;
 }
 
 export interface DeliveryAreaData {
@@ -157,6 +158,8 @@ export interface OrderConfigData {
     stockNote: string;
     stockPercent: number;
   };
+  productImage?: unknown;
+  packThumb?: unknown;
 }
 
 export interface LandingData {
